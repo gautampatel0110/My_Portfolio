@@ -1,9 +1,7 @@
 "use client"
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef } from "react"
-import gsap from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
-import Lenis from "lenis"
+import type Lenis from "lenis"
 import "lenis/dist/lenis.css"
 
 type ScrollTarget = number | string | HTMLElement
@@ -20,21 +18,38 @@ const SmoothScrollContext = createContext<SmoothScrollApi | null>(null)
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
+type Engine = {
+  gsap: typeof import("gsap").default
+  ScrollTrigger: typeof import("gsap/ScrollTrigger").ScrollTrigger
+  Lenis: typeof import("lenis").default
+}
+
+const loadEngine = (): Promise<Engine> =>
+  Promise.all([import("gsap"), import("gsap/ScrollTrigger"), import("lenis")]).then(
+    ([gsap, scrollTrigger, lenis]) => {
+      gsap.default.registerPlugin(scrollTrigger.ScrollTrigger)
+      return { gsap: gsap.default, ScrollTrigger: scrollTrigger.ScrollTrigger, Lenis: lenis.default }
+    }
+  )
+
 /**
  * Lenis smooth scroll, driven by the GSAP ticker so ScrollTrigger stays in sync.
  * Touch devices keep native scroll (Lenis default). Off under reduced motion.
+ * GSAP + Lenis load once the page is idle, keeping them off the startup path;
+ * scrolling is native until then and Lenis takes over from the current position.
  */
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null)
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger)
     const mql = window.matchMedia("(prefers-reduced-motion: reduce)")
-
+    let engine: Engine | null = null
+    let disposed = false
     let tick: ((time: number) => void) | null = null
 
     const create = () => {
-      if (mql.matches || lenisRef.current) return
+      if (disposed || !engine || mql.matches || lenisRef.current) return
+      const { gsap, ScrollTrigger, Lenis } = engine
       const lenis = new Lenis({ lerp: 0.09, autoRaf: false })
       lenis.on("scroll", ScrollTrigger.update)
       tick = (time: number) => lenis.raf(time * 1000)
@@ -44,17 +59,29 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     }
 
     const destroy = () => {
-      if (tick) gsap.ticker.remove(tick)
+      if (tick) engine?.gsap.ticker.remove(tick)
       tick = null
       lenisRef.current?.destroy()
       lenisRef.current = null
     }
 
-    const onChange = () => (mql.matches ? destroy() : create())
+    const load = () => {
+      void loadEngine().then((loaded) => {
+        engine = loaded
+        create()
+      })
+    }
+    const idle =
+      typeof window.requestIdleCallback === "function"
+        ? window.requestIdleCallback(load, { timeout: 1500 })
+        : window.setTimeout(load, 300)
 
-    create()
+    const onChange = () => (mql.matches ? destroy() : create())
     mql.addEventListener("change", onChange)
     return () => {
+      disposed = true
+      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle)
+      else window.clearTimeout(idle)
       mql.removeEventListener("change", onChange)
       destroy()
     }

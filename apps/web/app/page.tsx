@@ -1,27 +1,12 @@
-import { Pill } from "@/components/ui/pill"
+import { Hero } from "@/components/hero/hero"
 import { SectionHeader } from "@/components/ui/section-header"
-import { sections, site } from "@/content/site"
+import { sections } from "@/content/site"
 
-// TODO — Phase 3 builds the hero; Phase 4 replaces these placeholder sections.
+// TODO — Phase 4 replaces these placeholder sections with the real ones.
 export default function Page() {
   return (
     <main id="main" tabIndex={-1} className="focus-visible:outline-none">
-      <section className="shell flex min-h-[max(100svh,760px)] flex-col justify-end pb-[10vh]">
-        <p className="type-label mb-6 text-muted">Phase 2 — layout shell</p>
-        <h1 className="type-hero text-fg">
-          {site.firstName}{" "}
-          <span className="serif-accent text-[1.1em] text-acc">{site.lastName}</span>
-        </h1>
-        <p className="type-label mt-6 text-acc-ink">{site.role}</p>
-        <div className="mt-10 flex flex-wrap gap-3">
-          <Pill href="/#work" arrow="→">
-            See selected work
-          </Pill>
-          <Pill href={`mailto:${site.email}`} variant="ghost" data-cursor="Write">
-            Get in touch
-          </Pill>
-        </div>
-      </section>
+      <Hero />
 
       {sections.map((section) => (
         <section

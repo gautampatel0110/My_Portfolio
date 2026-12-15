@@ -60,7 +60,7 @@ export function Nav() {
       onFocus={() => {
         if (ref.current) ref.current.dataset.hidden = "false"
       }}
-      className="group/nav fixed inset-x-0 top-0 z-[70] transition-transform duration-500 ease-out data-[hidden=true]:-translate-y-full"
+      className="group/nav enter-fade fixed inset-x-0 top-0 z-[70] transition-transform duration-500 ease-out [--delay:0.2s] data-[hidden=true]:-translate-y-full"
     >
       <div
         aria-hidden
@@ -106,7 +106,7 @@ export function Nav() {
         </nav>
 
         <div className="flex items-center justify-end gap-4 xl:gap-5">
-          <Clock className="hidden md:inline-flex" />
+          <Clock className="hidden text-muted-lit md:inline-flex" />
           <ThemeSwitch className="hidden md:inline-flex" labelClassName="lg:max-xl:hidden" />
           <Pill
             size="sm"

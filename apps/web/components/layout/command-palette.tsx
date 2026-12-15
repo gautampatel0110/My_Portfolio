@@ -246,8 +246,6 @@ function PaletteBody({ close }: { close: (then?: () => void) => void }) {
     }
   }
 
-  let lastGroup: Group | null = null
-
   return (
     <>
       <div className="flex items-center gap-4 border-b border-line px-5">
@@ -284,8 +282,7 @@ function PaletteBody({ close }: { close: (then?: () => void) => void }) {
           <p className="px-3 py-6 text-[15px] text-muted">No matches for “{query}”.</p>
         )}
         {results.map((command, index) => {
-          const showGroup = command.group !== lastGroup
-          lastGroup = command.group
+          const showGroup = results[index - 1]?.group !== command.group
           const selected = index === activeIndex
           return (
             <div key={command.id}>

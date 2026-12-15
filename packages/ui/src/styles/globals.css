@@ -220,6 +220,16 @@
   line-height: 1.4;
 }
 
+/*
+ * --muted for small labels that sit over the live hero light. The shader's
+ * vignette and amber haze darken Day paper (and brighten Night) enough to pull
+ * --muted under 4.5:1 there; 20% toward --fg keeps AA over the brightest pixels
+ * of the resting light in both modes (measured at 375–1920). Elsewhere use plain text-muted.
+ */
+@utility text-muted-lit {
+  color: color-mix(in oklab, var(--muted) 80%, var(--fg));
+}
+
 /* Instrument Serif italic — accent only (one word per title, "Patel"). */
 @utility serif-accent {
   font-family: var(--font-instrument), ui-serif, Georgia, serif;
@@ -344,6 +354,99 @@
     stroke 400ms var(--ease-in-out) !important;
 }
 
+/* ── Entrances (hero load sequence) ─────────────────────── */
+/*
+ * Pure CSS so the sequence starts before JavaScript (LCP). Set the start with
+ * --delay, e.g. class="enter-rise [--delay:0.9s]". JS effects that join the
+ * sequence (count-up, scramble) read these animations — see lib/entrance.ts.
+ * Blur is used by .hero-word only (hero name).
+ */
+
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+}
+
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * The name starts dim and out of focus, not invisible: text at opacity 0 isn't
+ * counted as painted, so the hero name (the LCP element) would be measured
+ * late or not at all.
+ */
+@keyframes hero-word {
+  from {
+    opacity: 0.2;
+    filter: blur(16px);
+    transform: translate3d(0, 22%, 0);
+  }
+}
+
+.enter-rise {
+  animation: enter-rise 0.9s var(--ease-out) var(--delay, 0s) both;
+}
+
+.enter-fade {
+  animation: enter-fade 0.8s var(--ease-out) var(--delay, 0s) both;
+}
+
+.hero-word {
+  display: inline-block;
+  animation: hero-word 1.5s var(--ease-out) var(--delay, 0s) both;
+}
+
+/* Location dot: --acc with a slow pulse ring. */
+.pulse-dot {
+  position: relative;
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--acc);
+}
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--acc);
+  animation: pulse-ring 2.4s var(--ease-out) infinite;
+}
+@keyframes pulse-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+
+/* Stack marquee: two identical copies, so -50% loops seamlessly. */
+.marquee {
+  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+}
+.marquee-track {
+  animation: marquee 56s linear infinite;
+}
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Hero light without WebGL (and under the canvas until it fades in). */
+.hero-glow {
+  background: radial-gradient(52% 62% at 74% 42%, var(--glow), transparent 72%);
+}
+
 /* ── Reduced motion ─────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
@@ -354,5 +457,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Entrances show at once (no delay), no blur; the marquee and pulse hold still. */
+  .enter-rise,
+  .enter-fade,
+  .hero-word,
+  .marquee-track,
+  .pulse-dot::after {
+    animation: none !important;
   }
 }

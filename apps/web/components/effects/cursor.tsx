@@ -32,32 +32,12 @@ function CursorImpl() {
     const html = document.documentElement
     html.classList.add("has-cursor")
 
-    let x = 0
-    let y = 0
-    let targetX = 0
-    let targetY = 0
-    let frame = 0
-    let seen = false
-
-    const render = () => {
-      x += (targetX - x) * 0.32
-      y += (targetY - y) * 0.32
-      root.style.transform = `translate3d(${x}px, ${y}px, 0)`
-      frame =
-        Math.abs(targetX - x) > 0.1 || Math.abs(targetY - y) > 0.1 ? requestAnimationFrame(render) : 0
-    }
-
+    // Sits exactly on the pointer: any easing here reads as lag. Pointer events
+    // arrive once per frame, so writing the transform here adds no extra frame.
     const onMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return
-      targetX = event.clientX
-      targetY = event.clientY
-      if (!seen) {
-        seen = true
-        x = targetX
-        y = targetY
-      }
-      root.dataset.visible = "true"
-      if (!frame) frame = requestAnimationFrame(render)
+      root.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`
+      if (root.dataset.visible !== "true") root.dataset.visible = "true"
     }
 
     const onOver = (event: PointerEvent) => {
@@ -99,7 +79,6 @@ function CursorImpl() {
     window.addEventListener("blur", onLeave)
 
     return () => {
-      cancelAnimationFrame(frame)
       html.classList.remove("has-cursor")
       window.removeEventListener("pointermove", onMove)
       document.removeEventListener("pointerover", onOver)
@@ -116,7 +95,7 @@ function CursorImpl() {
       aria-hidden
       data-state="dot"
       data-visible="false"
-      className="group/cursor pointer-events-none fixed top-0 left-0 z-[100] opacity-0 transition-opacity duration-300 data-[visible=true]:opacity-100"
+      className="group/cursor pointer-events-none fixed top-0 left-0 z-100 opacity-0 transition-opacity duration-300 will-change-transform data-[visible=true]:opacity-100"
     >
       <span className="absolute top-0 left-0 -translate-1/2 transition-[scale,opacity] duration-300 ease-out group-data-[pressed=true]/cursor:scale-75 group-data-[state=ring]/cursor:scale-0 group-data-[state=ring]/cursor:opacity-0 group-data-[state=text]/cursor:opacity-0">
         <CursorDot />
