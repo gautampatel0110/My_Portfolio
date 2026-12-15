@@ -3,69 +3,41 @@
 import * as React from "react"
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
 
-function ThemeProvider({
-  children,
-  ...props
-}: React.ComponentProps<typeof NextThemesProvider>) {
+import { themeColor } from "@/lib/tokens"
+
+/**
+ * Night (default) / Day. Internally next-themes uses "dark"/"light" so the
+ * first visit can follow prefers-color-scheme; the DOM gets
+ * data-theme="night" | "day" before first paint (no flash).
+ */
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return (
     <NextThemesProvider
-      attribute="class"
+      attribute="data-theme"
+      themes={["dark", "light"]}
+      value={{ dark: "night", light: "day" }}
       defaultTheme="system"
       enableSystem
-      disableTransitionOnChange
-      {...props}
+      enableColorScheme={false}
+      storageKey="gp-theme"
     >
-      <ThemeHotkey />
+      <ThemeColorSync />
       {children}
     </NextThemesProvider>
   )
 }
 
-function isTypingTarget(target: EventTarget | null) {
-  if (!(target instanceof HTMLElement)) {
-    return false
-  }
-
-  return (
-    target.isContentEditable ||
-    target.tagName === "INPUT" ||
-    target.tagName === "TEXTAREA" ||
-    target.tagName === "SELECT"
-  )
-}
-
-function ThemeHotkey() {
-  const { resolvedTheme, setTheme } = useTheme()
+/** Keep the browser's theme-color in step with a manual choice that differs from the OS. */
+function ThemeColorSync() {
+  const { resolvedTheme } = useTheme()
 
   React.useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.repeat) {
-        return
-      }
-
-      if (event.metaKey || event.ctrlKey || event.altKey) {
-        return
-      }
-
-      if (event.key.toLowerCase() !== "d") {
-        return
-      }
-
-      if (isTypingTarget(event.target)) {
-        return
-      }
-
-      setTheme(resolvedTheme === "dark" ? "light" : "dark")
-    }
-
-    window.addEventListener("keydown", onKeyDown)
-
-    return () => {
-      window.removeEventListener("keydown", onKeyDown)
-    }
-  }, [resolvedTheme, setTheme])
+    if (!resolvedTheme) return
+    const color = resolvedTheme === "light" ? themeColor.day : themeColor.night
+    document
+      .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+      .forEach((meta) => meta.setAttribute("content", color))
+  }, [resolvedTheme])
 
   return null
 }
-
-export { ThemeProvider }

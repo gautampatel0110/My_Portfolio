@@ -1,15 +1,58 @@
-import { Geist, Geist_Mono } from "next/font/google"
+import type { Metadata, Viewport } from "next"
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google"
 
 import "@workspace/ui/globals.css"
+import { cn } from "@workspace/ui/lib/utils"
+
+import { Cursor } from "@/components/effects/cursor"
+import { Grain } from "@/components/effects/grain"
+import { CommandPalette } from "@/components/layout/command-palette"
+import { Footer } from "@/components/layout/footer"
+import { Nav } from "@/components/layout/nav"
+import { SmoothScroll } from "@/components/layout/smooth-scroll"
 import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@workspace/ui/lib/utils";
+import { site } from "@/content/site"
+import { siteUrl } from "@/lib/site-url"
+import { themeColor } from "@/lib/tokens"
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'})
-
-const fontMono = Geist_Mono({
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-mono",
+  variable: "--font-geist",
+  display: "swap",
 })
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+})
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: "italic",
+  variable: "--font-instrument",
+  display: "swap",
+})
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: `${site.name} — Software developer`,
+    template: `%s — ${site.name}`,
+  },
+  description: site.description,
+  authors: [{ name: site.name, url: site.links.github }],
+  creator: site.name,
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: themeColor.night },
+    { media: "(prefers-color-scheme: light)", color: themeColor.day },
+  ],
+  colorScheme: "dark light",
+}
 
 export default function RootLayout({
   children,
@@ -18,12 +61,25 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="en-CA"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
+      className={cn(geist.variable, geistMono.variable, instrumentSerif.variable)}
     >
-      <body>
-        <ThemeProvider>{children}</ThemeProvider>
+      <body className="bg-bg font-sans text-fg-2">
+        <a href="#main" className="skip-link type-label">
+          Skip to content
+        </a>
+        <ThemeProvider>
+          <SmoothScroll>
+            <CommandPalette>
+              <Nav />
+              {children}
+              <Footer />
+              <Cursor />
+            </CommandPalette>
+          </SmoothScroll>
+        </ThemeProvider>
+        <Grain />
       </body>
     </html>
   )
