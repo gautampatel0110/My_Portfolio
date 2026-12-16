@@ -14,6 +14,9 @@ Hand-crafted, cinematic, premium. Never template-like or AI-looking. Motion is s
 - Read `node_modules/next/dist/docs/` before using a Next API you haven't checked in this version.
 - Ask before adding any dependency not already in `apps/web/package.json`.
 - React Bits / MotionSites are ingredients: restyle everything to these tokens; never ship demo colours or a recognisable preset.
+- Case studies: `content/projects/<slug>.mdx` (components from `mdx-components.tsx`: `<Section>`, `<Figure>`, `<Stats>`, `<Table>`, `<Decisions>`, `<Todo>`), facts in `site.ts`. Every number must come from the project's README/results.
+- Performance: home sections below the hero use `.cv-auto` (content-visibility) with `--cv-h` ≈ content height minus padding; keep effects inside the section box. Base UI dialogs (⌘K, mobile menu) live in `*-dialog.tsx` chunks loaded on idle — don't import Base UI on the startup path.
+- Security headers + CSP in `next.config.ts` (production only). New origins (fonts, analytics, images) must be added there.
 
 ## Creative direction
 Night (default): a city at night, lit by one warm sodium-amber light (a nod to Lamplighter). One light source you can steer with the cursor. Generous negative space, big confident type, hairlines instead of cards. Day: the same city at sunrise — warm paper, ink text, deeper amber. Same layout and motion in both; only tokens and the shader light change.

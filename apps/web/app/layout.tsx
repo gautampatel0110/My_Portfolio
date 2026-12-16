@@ -45,6 +45,20 @@ export const metadata: Metadata = {
   description: site.description,
   authors: [{ name: site.name, url: site.links.github }],
   creator: site.name,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_CA",
+    siteName: site.name,
+    url: "/",
+    title: `${site.name} — Software developer`,
+    description: site.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.name} — Software developer`,
+    description: site.description,
+  },
 }
 
 export const viewport: Viewport = {

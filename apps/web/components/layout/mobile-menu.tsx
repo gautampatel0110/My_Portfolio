@@ -1,47 +1,47 @@
 "use client"
 
-import { useRef, useState } from "react"
-import { Dialog } from "@base-ui/react/dialog"
+import { useEffect, useRef, useState } from "react"
+import dynamic from "next/dynamic"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { Clock } from "@/components/layout/clock"
-import { useSmoothScroll } from "@/components/layout/smooth-scroll"
-import { ThemeSwitch } from "@/components/layout/theme-switch"
-import { LogoMark } from "@/components/ui/logo-mark"
-import { Pill } from "@/components/ui/pill"
-import { navSections, site } from "@/content/site"
-import { useGoToSection } from "@/hooks/use-go-to-section"
+const loadDialog = () => import("@/components/layout/mobile-menu-dialog")
+const MobileMenuDialog = dynamic(loadDialog, { ssr: false })
 
 /**
- * Full-screen --surface menu for < 1024px. Links stagger up out of line masks.
- * Base UI Dialog gives the focus trap, Escape and scroll lock.
+ * The Menu button for < 1024px. The full-screen --surface menu (links stagger
+ * up out of line masks) is in mobile-menu-dialog.tsx: fetched once the page
+ * is idle, or on the first tap, and mounted from then on.
  */
 export function MobileMenu({ className }: { className?: string }) {
   const [open, setOpen] = useState(false)
-  /** Section to scroll to once the menu has finished closing (undefined = none). */
-  const pending = useRef<string | null | undefined>(undefined)
-  const goToSection = useGoToSection()
-  const { stop, start } = useSmoothScroll()
+  const [used, setUsed] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    // Only phones and tablets see the button; warm the chunk there once idle.
+    if (!window.matchMedia("(max-width: 1023.98px)").matches) return
+    const idle =
+      typeof window.requestIdleCallback === "function"
+        ? window.requestIdleCallback(() => void loadDialog(), { timeout: 4000 })
+        : window.setTimeout(() => void loadDialog(), 2500)
+    return () => {
+      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle)
+      else window.clearTimeout(idle)
+    }
+  }, [])
 
   return (
-    <Dialog.Root
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next)
-        if (next) stop()
-      }}
-      onOpenChangeComplete={(isOpen) => {
-        if (isOpen) return
-        start()
-        if (pending.current !== undefined) {
-          const id = pending.current
-          pending.current = undefined
-          goToSection(id)
-        }
-      }}
-    >
-      <Dialog.Trigger
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
         data-cursor=""
+        onClick={() => {
+          setUsed(true)
+          setOpen(true)
+        }}
         className={cn("type-label inline-flex h-9 items-center gap-3 text-fg", className)}
       >
         Menu
@@ -49,67 +49,8 @@ export function MobileMenu({ className }: { className?: string }) {
           <span className="h-px bg-current" />
           <span className="h-px bg-current" />
         </span>
-      </Dialog.Trigger>
-
-      <Dialog.Portal>
-        <Dialog.Popup className="group/menu fixed inset-0 z-[80] flex flex-col overflow-y-auto bg-surface transition-opacity duration-300 ease-out data-[ending-style]:opacity-0 data-[starting-style]:opacity-0">
-          <Dialog.Title className="sr-only">Menu</Dialog.Title>
-
-          <div className="shell flex h-[72px] shrink-0 items-center justify-between">
-            <LogoMark onClick={() => setOpen(false)} />
-            <Dialog.Close data-cursor="" className="type-label inline-flex h-9 items-center gap-3 text-fg">
-              Close
-              <span aria-hidden className="relative block size-5">
-                <span className="absolute top-1/2 left-0 h-px w-5 rotate-45 bg-current" />
-                <span className="absolute top-1/2 left-0 h-px w-5 -rotate-45 bg-current" />
-              </span>
-            </Dialog.Close>
-          </div>
-
-          <nav aria-label="Menu" className="shell flex flex-1 flex-col justify-center py-10">
-            <ul>
-              {navSections.map((section, i) => (
-                <li key={section.id} className="overflow-hidden border-b border-line first:border-t">
-                  <a
-                    href={`/#${section.id}`}
-                    onClick={(event) => {
-                      event.preventDefault()
-                      pending.current = section.id
-                      setOpen(false)
-                    }}
-                    style={{ transitionDelay: `${120 + i * 70}ms` }}
-                    className="flex items-baseline gap-5 py-4 transition-transform duration-700 ease-out group-data-[starting-style]/menu:translate-y-full"
-                  >
-                    <span className="type-label w-6 text-muted">{section.index}</span>
-                    <span className="text-[clamp(44px,11vw,80px)] leading-[1.05] font-medium tracking-[-0.045em] text-fg">
-                      {section.label}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="shell shrink-0 pb-8">
-            <div className="flex flex-col gap-6 border-t border-line pt-6 sm:flex-row sm:items-end sm:justify-between">
-              <a
-                href={`mailto:${site.email}`}
-                data-cursor="Write"
-                className="text-[17px] break-all text-fg"
-              >
-                {site.email}
-              </a>
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-                <Clock />
-                <ThemeSwitch />
-                <Pill size="sm" variant="ghost" href={site.links.resume} arrow="↗">
-                  Résumé
-                </Pill>
-              </div>
-            </div>
-          </div>
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+      </button>
+      {used ? <MobileMenuDialog open={open} setOpen={setOpen} returnFocus={buttonRef} /> : null}
+    </>
   )
 }

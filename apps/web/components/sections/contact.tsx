@@ -14,7 +14,7 @@ const links = [
 /** 05 — Contact: the headline, the email (click to copy), links and the local time. */
 export function Contact() {
   return (
-    <section id={meta.id} aria-labelledby="contact-title" className="shell py-section">
+    <section id={meta.id} aria-labelledby="contact-title" className="cv-auto shell py-section [--cv-h:570px] lg:[--cv-h:680px]">
       <SectionHeader index={meta.index} label={meta.title} />
 
       <h2 id="contact-title" data-reveal="lines" className="grow-in type-display mt-12 text-fg md:mt-16">

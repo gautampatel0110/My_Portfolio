@@ -13,7 +13,7 @@ const meta = sectionMeta("about")
  */
 export function About() {
   return (
-    <section id={meta.id} aria-labelledby="about-title" className="shell py-section">
+    <section id={meta.id} aria-labelledby="about-title" className="cv-auto shell py-section [--cv-h:1640px] lg:[--cv-h:870px]">
       <SectionHeader index={meta.index} label={meta.title} />
 
       <div className="mt-12 grid gap-14 md:mt-16 md:grid-cols-12 md:gap-x-6">

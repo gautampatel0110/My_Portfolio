@@ -30,8 +30,16 @@ export function Reveals() {
     if (prefersReducedMotion() || typeof IntersectionObserver === "undefined") return
 
     const fold = window.innerHeight
+    // Inside a section whose rendering is skipped (.cv-auto), measuring the
+    // element would force that whole section to lay out; its own box (already
+    // laid out at its placeholder height) answers "below the fold?" for free.
+    const belowFold = (el: HTMLElement) => {
+      const host = el.closest<HTMLElement>(".cv-auto")
+      if (host && host.getBoundingClientRect().top >= fold) return true
+      return el.getBoundingClientRect().top >= fold
+    }
     const pending = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]")).filter(
-      (el) => !el.dataset.revealState && el.getBoundingClientRect().top >= fold
+      (el) => !el.dataset.revealState && belowFold(el)
     )
     if (pending.length === 0) return
     for (const el of pending) el.dataset.revealState = "pending"

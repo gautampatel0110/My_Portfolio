@@ -444,8 +444,11 @@
 }
 
 /*
- * The GP mark's lamp (logo-mark.tsx): it warms up with a sodium-lamp flicker
- * after the nav fades in, and flickers again on hover.
+ * The GP mark (logo-mark.tsx) — the lamplighter's round.
+ * Load: the ligature draws itself as one line (the G's arc and crossbar, then
+ * up the P's stem and round its bowl) and the lamp in the counter flickers on
+ * as the line closes. Hover / keyboard focus: a short amber spark runs the
+ * line and the lamp flickers when it arrives. Strokes use pathLength="1".
  */
 @keyframes lamp-on {
   0% {
@@ -483,23 +486,90 @@
     opacity: 0.45;
   }
 }
+/* Dash 1 + gap 2 on a length-1 path: offset 1 shows only gap, 0 the whole line. */
+@keyframes gp-draw {
+  from {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes gp-spark {
+  0% {
+    opacity: 1;
+    stroke-dasharray: 0.2 2;
+    stroke-dashoffset: 0.2;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    stroke-dasharray: 0.2 2;
+    stroke-dashoffset: -1;
+  }
+}
+.gp-spark {
+  opacity: 0;
+}
+
+.lamp .gp-stroke.gp-g {
+  animation: gp-draw 0.7s var(--ease-in-out) 0.25s backwards;
+}
+.lamp .gp-stroke.gp-p {
+  animation: gp-draw 0.65s var(--ease-in-out) 0.85s backwards;
+}
 .lamp .lamp-light {
-  animation: lamp-on 1.2s linear 0.6s both;
+  animation: lamp-on 1.2s linear 1.4s both;
 }
-.lamp:hover .lamp-light {
-  animation: lamp-flicker 0.6s linear;
+.lamp:is(:hover, :focus-visible) .gp-spark.gp-g {
+  animation: gp-spark 0.5s cubic-bezier(0.55, 0, 1, 0.45) both;
 }
-/* The footer's big mark (footer-mark.tsx): off under the page, on once revealed. */
+.lamp:is(:hover, :focus-visible) .gp-spark.gp-p {
+  animation: gp-spark 0.5s var(--ease-out) 0.42s both;
+}
+.lamp:is(:hover, :focus-visible) .lamp-light {
+  animation: lamp-flicker 0.6s linear 0.8s;
+}
+
+/* The footer's big mark (footer-mark.tsx): unlit under the page, drawn and lit once revealed. */
+.footer-lamp[data-lamp="off"] .gp-stroke {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+}
 .footer-lamp[data-lamp="off"] .lamp-light {
   opacity: 0.12;
 }
+.footer-lamp[data-lamp="on"] .gp-stroke.gp-g {
+  animation: gp-draw 0.9s var(--ease-in-out) backwards;
+}
+.footer-lamp[data-lamp="on"] .gp-stroke.gp-p {
+  animation: gp-draw 0.8s var(--ease-in-out) 0.75s backwards;
+}
 .footer-lamp[data-lamp="on"] .lamp-light {
-  animation: lamp-on 1.2s linear both;
+  animation: lamp-on 1.2s linear 1.45s both;
 }
 
 /* Hero light without WebGL (and under the canvas until it fades in). */
 .hero-glow {
   background: radial-gradient(52% 62% at 74% 42%, var(--glow), transparent 72%);
+}
+
+/*
+ * Home sections below the hero skip style, layout and paint until they near
+ * the viewport, so the first frame only lays out the hero (measured: first
+ * layout ~810ms → ~270ms median on the i5/UHD 620 laptop). --cv-h is each
+ * section's rough content height (without its py-section padding) until it
+ * has rendered once; `auto` remembers the
+ * real height after that. Paint is clipped to the section box: keep effects
+ * inside it.
+ */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--cv-h, 1400px);
 }
 
 /* ── Scroll reveals (components/effects/reveals.tsx) ────── */
@@ -593,9 +663,10 @@
     transform: scaleY(0);
   }
 }
+/* Unlit words stay at 0.5: still 3:1 (AA for this ~40px text) in both modes. */
 @keyframes word-in {
   from {
-    opacity: 0.16;
+    opacity: 0.5;
   }
 }
 @keyframes parallax {
@@ -825,7 +896,10 @@
   .enter-fade,
   .hero-word,
   .lamp .lamp-light,
+  .lamp .gp-stroke,
+  .lamp .gp-spark,
   .footer-lamp .lamp-light,
+  .footer-lamp .gp-stroke,
   .pulse-dot::after {
     animation: none !important;
   }

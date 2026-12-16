@@ -31,7 +31,9 @@ export function ThemeSwitch({
       onClick={() => toggle(ref.current)}
       aria-pressed={mode ? isDay : undefined}
       aria-label={
-        mode ? (isDay ? "Switch to night mode" : "Switch to day mode") : "Switch colour mode"
+        // Starts with the visible word ("Night"/"Day") so voice control and the
+        // accessible name agree (WCAG 2.5.3 label in name).
+        mode ? (isDay ? "Day mode, switch to night mode" : "Night mode, switch to day mode") : "Colour mode"
       }
       data-cursor=""
       className={cn(
