@@ -13,6 +13,9 @@
  *         and the whole shader costs half of the per-pixel hash version
  *         (measured on Intel UHD 620; output within 1/255 of it).
  *   g() — per-pixel grain: Dave Hoskins' "hash without sine".
+ * And the Day light, retuned after review to a sunrise: paper base = Day --bg
+ * (#F3EDE2, so the canvas meets the page with no seam), a rose dawn haze where
+ * the brief had a cool blue one, an apricot sun, and a warm vignette.
  * Everything else is the brief's shader, unchanged.
  *
  * Uniforms:
@@ -55,10 +58,10 @@ void main(){
   col *= mix(0.3, 1.0, smoothstep(-0.35, 0.75, p.x));
   col *= 1.0 - 0.9*pow(length(uv - vec2(0.55, 0.5)), 2.2);
   float side = smoothstep(-0.35, 0.75, p.x);
-  vec3 lc = vec3(0.957, 0.945, 0.918);
-  lc = mix(lc, vec3(1.0, 0.74, 0.38), clamp(pow(f, 2.4)*(0.55 + 1.4*glow)*side, 0.0, 0.85));
-  lc = mix(lc, vec3(0.80, 0.84, 0.95), clamp(pow(clamp(w.y, 0.0, 1.0), 4.0)*0.45*side, 0.0, 0.5));
-  lc *= 1.0 - 0.18*pow(length(uv - vec2(0.55, 0.5)), 2.2);
+  vec3 lc = vec3(0.953, 0.929, 0.886);
+  lc = mix(lc, vec3(0.99, 0.83, 0.75), clamp(pow(clamp(w.y, 0.0, 1.0), 4.0)*0.6*side, 0.0, 0.5));
+  lc = mix(lc, vec3(1.0, 0.71, 0.42), clamp(pow(f, 2.4)*(0.6 + 1.5*glow)*side, 0.0, 0.85));
+  lc = mix(lc, lc*vec3(0.95, 0.89, 0.8), clamp(1.6*pow(length(uv - vec2(0.55, 0.5)), 2.2), 0.0, 1.0));
   col = mix(col, lc, l);
   col += (g(gl_FragCoord.xy + fract(t)) - 0.5) * mix(0.03, 0.022, l);
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);

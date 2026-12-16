@@ -30,7 +30,7 @@ export type Project = {
   repo?: string
   tags: string[]
   categories: ProjectCategory[]
-  /** Shown on the generated cover until a screenshot exists. */
+  /** The outcome a work-index row leads with (value in amber). */
   keyMetric?: { value: string; label: string }
 }
 
@@ -51,6 +51,11 @@ export type Degree = {
 }
 
 export type ToolGroup = { name: string; items: string[] }
+
+/** A title or statement with one Instrument Serif italic phrase. */
+export type AccentCopy = { lead: string; accent: string; after?: string }
+
+export type Portrait = { src: string; width: number; height: number; alt: string }
 
 export const site = {
   name: "Gautam Patel",
@@ -76,15 +81,45 @@ export const site = {
     "Software developer and MEng student at the University of Calgary. Full-stack web apps, REST APIs, data pipelines and ML models tested on unseen data.",
 } as const
 
-/** Home-page sections, in order. Ids are the anchors the nav and ⌘K jump to. */
+/**
+ * Home-page sections, in order. Ids are the anchors the nav and ⌘K jump to;
+ * `nav: false` sections are reachable from ⌘K but not listed in the nav.
+ */
 export const sections = [
-  { id: "work", label: "Work", index: "01", title: "Selected work" },
-  { id: "experience", label: "Experience", index: "02", title: "Experience" },
-  { id: "about", label: "About", index: "03", title: "About" },
-  { id: "contact", label: "Contact", index: "05", title: "Contact" },
+  { id: "work", label: "Work", index: "01", title: "Selected work", nav: true },
+  { id: "experience", label: "Experience", index: "02", title: "Experience", nav: true },
+  { id: "about", label: "About", index: "03", title: "About", nav: true },
+  { id: "toolbox", label: "Skills", index: "04", title: "Toolbox", nav: true },
+  { id: "contact", label: "Contact", index: "05", title: "Contact", nav: true },
 ] as const
 
 export type SectionId = (typeof sections)[number]["id"]
+
+/** The sections listed in the nav and the mobile menu. */
+export const navSections = sections.filter((section) => section.nav)
+
+export function sectionMeta(id: SectionId) {
+  const section = sections.find((s) => s.id === id)
+  if (!section) throw new Error(`Unknown section: ${id}`)
+  return section
+}
+
+/**
+ * Section titles and the About copy. Titles are short lines written from the
+ * facts in this file — no new claims. One serif accent phrase each.
+ */
+export const copy = {
+  workTitle: { lead: "Things I’ve shipped,", accent: "and what they proved." },
+  experienceTitle: { lead: "Where I learned to", accent: "ship." },
+  aboutStatement: { lead: "I build things, then", accent: "measure", after: "whether they worked." },
+  // DRAFT — written from the facts above; waiting for Gautam's OK before it's final.
+  aboutParagraphs: [
+    "I studied computer engineering in Ahmedabad, then spent more than two years there building backends, data services and React apps — from moving a legacy ERP to React to event-driven services that pull data together from several systems.",
+    "Now I’m in Calgary for an MEng in Software Engineering at the University of Calgary, with coursework in machine learning for software engineering and databases. The habit I keep: measure before and after, and test a model on data it has never seen.",
+  ],
+  toolboxTitle: { lead: "What I", accent: "reach for." },
+  contactTitle: { lead: "Let’s build", accent: "something that lasts." },
+} satisfies Record<string, AccentCopy | string[]>
 
 export const metrics: Metric[] = [
   {
@@ -276,28 +311,10 @@ export const toolbox: ToolGroup[] = [
     name: "How I work",
     items: ["Agile", "code reviews", "pytest", "performance tuning", "documentation"],
   },
-  { name: "AI tools", items: ["Claude Code", "Cursor", "Codex"] },
 ]
 
-/** Stack marquee in the hero's bottom band. */
-export const marqueeStack: string[] = [
-  "Python",
-  "TypeScript",
-  "Java",
-  "SQL",
-  "Node.js",
-  "React",
-  "Next.js",
-  "FastAPI",
-  "Spring Boot",
-  "PostgreSQL",
-  "MongoDB",
-  "Redis",
-  "Docker",
-  "scikit-learn",
-  "PyTorch",
-  "MQTT/NATS",
-]
-
-// TODO — ask Gautam: hobbies and the "Now" list (About section, Phase 4).
+// TODO — ask Gautam: hobbies and the "Now" list (About section shows a visible TODO until filled).
 export const now: string[] = []
+
+// TODO — Gautam to add /public/images/portrait.jpg; then fill in its size and alt text here.
+export const portrait: Portrait | null = null

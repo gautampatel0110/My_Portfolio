@@ -9,7 +9,7 @@ import { useSmoothScroll } from "@/components/layout/smooth-scroll"
 import { ThemeSwitch } from "@/components/layout/theme-switch"
 import { LogoMark } from "@/components/ui/logo-mark"
 import { Pill } from "@/components/ui/pill"
-import { sections, site } from "@/content/site"
+import { navSections, site } from "@/content/site"
 import { useGoToSection } from "@/hooks/use-go-to-section"
 
 /**
@@ -68,7 +68,7 @@ export function MobileMenu({ className }: { className?: string }) {
 
           <nav aria-label="Menu" className="shell flex flex-1 flex-col justify-center py-10">
             <ul>
-              {sections.map((section, i) => (
+              {navSections.map((section, i) => (
                 <li key={section.id} className="overflow-hidden border-b border-line first:border-t">
                   <a
                     href={`/#${section.id}`}

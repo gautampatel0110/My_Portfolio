@@ -23,6 +23,9 @@
 @custom-variant night (&:where([data-theme="night"], [data-theme="night"] *, [data-theme="dark"], [data-theme="dark"] *));
 @custom-variant day (&:where([data-theme="day"], [data-theme="day"] *, [data-theme="light"], [data-theme="light"] *));
 
+/* A mouse or trackpad: hover previews and the floating project cover. */
+@custom-variant can-hover (@media (hover: hover) and (pointer: fine));
+
 :root,
 [data-theme="night"],
 [data-theme="dark"] {
@@ -43,6 +46,8 @@
   --selection: var(--acc);
   --grain-opacity: 0.04;
   --vignette: rgba(0, 0, 0, 0.5);
+  /* Opacity of filtered-out text (toolbox search): keeps large text at 3:1. */
+  --dim: 0.45;
 
   /* Theme switch knob + label (driven by tokens so nested scopes work). */
   --switch-x: 0px;
@@ -53,22 +58,23 @@
 [data-theme="day"],
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f4f1ea;
-  --surface: #fbf9f4;
-  --fg: #121316;
-  --fg-2: #3a3d44;
-  --muted: #62666e;
-  --line: rgba(18, 19, 22, 0.12);
-  --line-2: rgba(18, 19, 22, 0.26);
-  --acc: #c46a00;
-  --acc-ink: #9a5200;
-  --btn-bg: #121316;
-  --btn-fg: #f4f1ea;
-  --glow: rgba(255, 170, 60, 0.3);
+  --bg: #f3ede2;
+  --surface: #fbf7f0;
+  --fg: #17130e;
+  --fg-2: #3d362d;
+  --muted: #6b6152;
+  --line: rgba(23, 19, 14, 0.12);
+  --line-2: rgba(23, 19, 14, 0.26);
+  --acc: #c2540f;
+  --acc-ink: #9a3d08;
+  --btn-bg: #17130e;
+  --btn-fg: #f3ede2;
+  --glow: rgba(255, 140, 60, 0.3);
 
   --selection: var(--acc-ink);
   --grain-opacity: 0.03;
-  --vignette: rgba(70, 48, 16, 0.08);
+  --vignette: rgba(90, 50, 16, 0.09);
+  --dim: 0.55;
 
   --switch-x: 16px;
   --show-night: none;
@@ -189,6 +195,14 @@
   font-weight: 500;
   letter-spacing: -0.04em;
   line-height: 1;
+}
+
+/* Contact headline ("Let’s build"). */
+@utility type-display {
+  font-size: clamp(52px, 9vw, 140px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
 }
 
 @utility type-statement {
@@ -429,22 +443,277 @@
   }
 }
 
-/* Stack marquee: two identical copies, so -50% loops seamlessly. */
-.marquee {
-  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
-}
-.marquee-track {
-  animation: marquee 56s linear infinite;
-}
-@keyframes marquee {
-  to {
-    transform: translate3d(-50%, 0, 0);
+/*
+ * The GP mark's lamp (logo-mark.tsx): it warms up with a sodium-lamp flicker
+ * after the nav fades in, and flickers again on hover.
+ */
+@keyframes lamp-on {
+  0% {
+    opacity: 0.12;
   }
+  14% {
+    opacity: 0.85;
+  }
+  20% {
+    opacity: 0.25;
+  }
+  34% {
+    opacity: 1;
+  }
+  42% {
+    opacity: 0.55;
+  }
+  60%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes lamp-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 0.3;
+  }
+  32% {
+    opacity: 0.9;
+  }
+  44% {
+    opacity: 0.45;
+  }
+}
+.lamp .lamp-light {
+  animation: lamp-on 1.2s linear 0.6s both;
+}
+.lamp:hover .lamp-light {
+  animation: lamp-flicker 0.6s linear;
+}
+/* The footer's big mark (footer-mark.tsx): off under the page, on once revealed. */
+.footer-lamp[data-lamp="off"] .lamp-light {
+  opacity: 0.12;
+}
+.footer-lamp[data-lamp="on"] .lamp-light {
+  animation: lamp-on 1.2s linear both;
 }
 
 /* Hero light without WebGL (and under the canvas until it fades in). */
 .hero-glow {
   background: radial-gradient(52% 62% at 74% 42%, var(--glow), transparent 72%);
+}
+
+/* ── Scroll reveals (components/effects/reveals.tsx) ────── */
+/*
+ * Elements opt in with data-reveal="rise | fade | draw | wipe | lines". After
+ * hydration, Reveals marks only the ones still below the fold as pending (so
+ * nothing already on screen ever disappears) and flips each to "in" as it
+ * enters. Run once; transform, opacity and clip-path only.
+ */
+[data-reveal-state="pending"]:is([data-reveal="rise"], [data-reveal="fade"], [data-reveal="lines"]) {
+  opacity: 0;
+}
+[data-reveal="rise"][data-reveal-state="pending"] {
+  transform: translate3d(0, 28px, 0);
+}
+[data-reveal="draw"] {
+  transform-origin: left center;
+}
+[data-reveal="draw"][data-reveal-state="pending"] {
+  transform: scaleX(0);
+}
+[data-reveal="wipe"][data-reveal-state="pending"] {
+  clip-path: inset(100% 0 0 0);
+}
+[data-reveal="wipe"][data-reveal-state="pending"] .reveal-zoom {
+  transform: scale(1.12);
+}
+
+[data-reveal-state="in"] {
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 0.9s var(--ease-out),
+    clip-path 1.3s var(--ease-in-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal="draw"][data-reveal-state="in"] {
+  transition-duration: 1.4s;
+}
+[data-reveal="wipe"][data-reveal-state="in"] .reveal-zoom {
+  transition: transform 1.8s var(--ease-out) var(--reveal-delay, 0ms);
+}
+/* Titles: the lines slide up inside their masks (set inline); the block itself just appears. */
+[data-reveal="lines"][data-reveal-state="in"] {
+  transition: none;
+}
+/* SplitText line masks: room for descenders and the italic overhang. */
+.reveal-line-mask {
+  padding: 0 0.12em 0.14em 0;
+  margin: 0 -0.12em -0.14em 0;
+}
+
+/* ── Section effects ────────────────────────────────────── */
+
+/*
+ * Selected work: the row whose lamp is on (hover, or keyboard focus) keeps full
+ * strength and the others dim; rows outside the filter stay dimmed.
+ */
+.work-row {
+  transition: opacity 0.45s var(--ease-out);
+}
+.work-row[data-match="false"] {
+  opacity: 0.28;
+}
+.work-list:has(a:focus-visible) .work-row:not(:has(a:focus-visible)) {
+  opacity: 0.3;
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-list:has(.work-row:hover) .work-row:not(:hover) {
+    opacity: 0.3;
+  }
+}
+
+/* Toolbox note under a group. */
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+}
+.note-in {
+  animation: note-in 0.35s var(--ease-out) both;
+}
+
+/*
+ * Scroll-linked effects run on the compositor via CSS scroll timelines (they
+ * read the real scroll position, so Lenis needs no syncing). Browsers without
+ * them, and reduced motion, get the finished state.
+ */
+@keyframes ledger-fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes word-in {
+  from {
+    opacity: 0.16;
+  }
+}
+@keyframes parallax {
+  from {
+    transform: translate3d(0, -5%, 0);
+  }
+  to {
+    transform: translate3d(0, 5%, 0);
+  }
+}
+@keyframes nav-progress {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes hero-exit {
+  35% {
+    opacity: 1;
+  }
+  to {
+    translate: 0 14vh;
+    opacity: 0;
+  }
+}
+@keyframes drift {
+  from {
+    translate: 0 24px;
+  }
+  to {
+    translate: 0 -24px;
+  }
+}
+@keyframes grow-in {
+  from {
+    scale: 0.86;
+  }
+}
+.ledger-progress {
+  transform-origin: top;
+}
+.nav-progress {
+  display: none;
+  transform-origin: left;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Nav: the amber reading-progress line along its bottom hairline. */
+    .nav-progress {
+      display: block;
+      animation: nav-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    /*
+     * Hero: from the moment its bottom edge is on screen until it has mostly
+     * left, the content drifts 14vh slower than the page, and over the last
+     * two thirds of that it fades out; the light stays where it is.
+     */
+    .hero-scene {
+      view-timeline: --hero block;
+    }
+    .hero-exit {
+      animation: hero-exit linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 85%;
+    }
+
+    /* Section titles drift ±24px against the page as they pass: depth, not motion. */
+    .title-drift {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+
+    /*
+     * Contact: the closing line grows into place as it arrives. will-change
+     * fixes its raster scale: without it Chrome re-rasters the big type as the
+     * scale changes, which cost frames on a low-end GPU (measured).
+     */
+    .grow-in {
+      will-change: transform;
+      transform-origin: 0 100%;
+      animation: grow-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+
+    /*
+     * Experience: fills as the list passes a line 65% down the viewport — from
+     * its top crossing that line to its bottom crossing it. (The inset moves
+     * the viewport's bottom edge up to the line.)
+     */
+    .ledger-progress {
+      animation: ledger-fill linear both;
+      animation-timeline: view(block 0% 35%);
+      animation-range: entry-crossing 0% entry-crossing 100%;
+    }
+
+    /* About statement: words brighten in reading order as it scrolls up. */
+    .statement {
+      view-timeline: --statement block;
+      view-timeline-inset: 0% 20%;
+    }
+    .statement-word {
+      animation: word-in linear both;
+      animation-timeline: --statement;
+      animation-range: cover calc(var(--w, 0) * 28%) cover calc(var(--w, 0) * 28% + 12%);
+    }
+
+    /* About portrait: drifts a little slower than the page. (Its frame uses
+       overflow: clip — overflow: hidden would make the frame the scroller.) */
+    .portrait-parallax {
+      animation: parallax linear both;
+      animation-timeline: view();
+    }
+  }
 }
 
 /* ── Reduced motion ─────────────────────────────────────── */
@@ -459,11 +728,12 @@
     scroll-behavior: auto !important;
   }
 
-  /* Entrances show at once (no delay), no blur; the marquee and pulse hold still. */
+  /* Entrances show at once (no delay), no blur; the lamp and pulse hold still. */
   .enter-rise,
   .enter-fade,
   .hero-word,
-  .marquee-track,
+  .lamp .lamp-light,
+  .footer-lamp .lamp-light,
   .pulse-dot::after {
     animation: none !important;
   }

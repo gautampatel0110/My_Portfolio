@@ -21,19 +21,19 @@ Night (default): a city at night, lit by one warm sodium-amber light (a nod to L
 ### Tokens (never hard-code a colour in a component)
 | Token | Night (`:root`) | Day (`[data-theme="day"]`) | Use |
 |---|---|---|---|
-| `--bg` | #07080A | #F4F1EA | page |
-| `--surface` | #0E1013 | #FBF9F4 | menu, palette only |
-| `--fg` | #EDEDEF | #121316 | headings |
-| `--fg-2` | #C9CBD1 | #3A3D44 | body |
-| `--muted` | #8A8F98 | #62666E | labels/meta |
-| `--line` / `--line-2` | 237,237,239 @ .12/.24 | 18,19,22 @ .12/.26 | hairlines / button borders |
-| `--acc` | #FFB23F | #C46A00 | large accent text ≥24px, dots, % units, focus ring |
-| `--acc-ink` | #FFB23F | #9A5200 | small accent text, hover fills |
-| `--btn-bg` / `--btn-fg` | #EDEDEF / #07080A | #121316 / #F4F1EA | solid pill |
-| `--glow` | rgba(255,178,63,.14) | rgba(255,170,60,.30) | no-WebGL hero fallback |
+| `--bg` | #07080A | #F3EDE2 | page |
+| `--surface` | #0E1013 | #FBF7F0 | menu, palette only |
+| `--fg` | #EDEDEF | #17130E | headings |
+| `--fg-2` | #C9CBD1 | #3D362D | body |
+| `--muted` | #8A8F98 | #6B6152 | labels/meta |
+| `--line` / `--line-2` | 237,237,239 @ .12/.24 | 23,19,14 @ .12/.26 | hairlines / button borders |
+| `--acc` | #FFB23F | #C2540F | large accent text ≥24px, dots, % units, focus ring |
+| `--acc-ink` | #FFB23F | #9A3D08 | small accent text, hover fills |
+| `--btn-bg` / `--btn-fg` | #EDEDEF / #07080A | #17130E / #F3EDE2 | solid pill |
+| `--glow` | rgba(255,178,63,.14) | rgba(255,140,60,.30) | no-WebGL hero fallback |
 
 - Tailwind names: `bg-bg text-fg text-fg-2 text-muted border-line border-line-2 text-acc text-acc-ink bg-btn-bg text-btn-fg`.
-- `--acc` is the ONLY UI accent ("Patel", metric units, dots, active states, focus, selection); under 5% of any screen. Day `--acc` (3.4:1) only for text ≥24px and decoration — small amber text uses `--acc-ink`.
+- `--acc` is the ONLY UI accent ("Patel", metric units, dots, active states, focus, selection); under 5% of any screen. Day `--acc` (3.9:1) only for text ≥24px and decoration — small amber text uses `--acc-ink`.
 - Cool blue #3A61FF exists only inside the night shader, never in UI.
 - Mode-dependent styling comes from tokens (e.g. `--switch-x`, `--show-day`), not `day:`/`night:` variants, so nested `[data-theme]` scopes work.
 - Grain 4% Night / 3% Day (`.grain`, static texture).

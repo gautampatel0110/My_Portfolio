@@ -8,15 +8,16 @@ import { MobileMenu } from "@/components/layout/mobile-menu"
 import { ThemeSwitch } from "@/components/layout/theme-switch"
 import { LogoMark } from "@/components/ui/logo-mark"
 import { Pill } from "@/components/ui/pill"
-import { sections, site } from "@/content/site"
+import { navSections, site } from "@/content/site"
 import { useActiveSection } from "@/hooks/use-active-section"
 import { useGoToSection } from "@/hooks/use-go-to-section"
 
-const sectionIds = sections.map((section) => section.id)
+const sectionIds = navSections.map((section) => section.id)
 
 /**
  * Fixed nav. Transparent over the hero; after 40px it gets a --bg background and
- * a bottom hairline. Hides on scroll down, returns on scroll up or on focus.
+ * a bottom hairline, along which an amber line shows how far down the page you
+ * are. Hides on scroll down, returns on scroll up or on focus.
  * State lives in data attributes (no re-render per scroll frame).
  */
 export function Nav() {
@@ -70,6 +71,13 @@ export function Nav() {
         aria-hidden
         className="absolute inset-x-0 bottom-0 h-px bg-line opacity-0 transition-opacity duration-500 ease-out group-data-[solid=true]/nav:opacity-100"
       />
+      {/* Reading progress: an amber line along the hairline, driven by the scroll position (globals.css). */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-px opacity-0 transition-opacity duration-500 ease-out group-data-[solid=true]/nav:opacity-100"
+      >
+        <span className="nav-progress h-full bg-acc" />
+      </div>
 
       <div className="shell relative grid h-[72px] grid-cols-[1fr_auto] items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
         <div>
@@ -78,7 +86,7 @@ export function Nav() {
 
         <nav aria-label="Primary" className="hidden lg:block">
           <ul className="flex items-center gap-6 xl:gap-9">
-            {sections.map((section) => {
+            {navSections.map((section) => {
               const current = active === section.id
               return (
                 <li key={section.id}>

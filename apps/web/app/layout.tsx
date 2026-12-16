@@ -6,6 +6,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { Cursor } from "@/components/effects/cursor"
 import { Grain } from "@/components/effects/grain"
+import { Reveals } from "@/components/effects/reveals"
 import { CommandPalette } from "@/components/layout/command-palette"
 import { Footer } from "@/components/layout/footer"
 import { Nav } from "@/components/layout/nav"
@@ -73,9 +74,14 @@ export default function RootLayout({
           <SmoothScroll>
             <CommandPalette>
               <Nav />
-              {children}
+              {/* The curtain: the page, opaque and above the sticky footer. */}
+              <div className="relative z-[1] border-b border-line bg-bg">
+                {children}
+                <span aria-hidden data-curtain-end="" className="pointer-events-none absolute bottom-0 left-0 size-px" />
+              </div>
               <Footer />
               <Cursor />
+              <Reveals />
             </CommandPalette>
           </SmoothScroll>
         </ThemeProvider>

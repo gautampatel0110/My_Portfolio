@@ -18,24 +18,12 @@ const SmoothScrollContext = createContext<SmoothScrollApi | null>(null)
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
-type Engine = {
-  gsap: typeof import("gsap").default
-  ScrollTrigger: typeof import("gsap/ScrollTrigger").ScrollTrigger
-  Lenis: typeof import("lenis").default
-}
-
-const loadEngine = (): Promise<Engine> =>
-  Promise.all([import("gsap"), import("gsap/ScrollTrigger"), import("lenis")]).then(
-    ([gsap, scrollTrigger, lenis]) => {
-      gsap.default.registerPlugin(scrollTrigger.ScrollTrigger)
-      return { gsap: gsap.default, ScrollTrigger: scrollTrigger.ScrollTrigger, Lenis: lenis.default }
-    }
-  )
-
 /**
- * Lenis smooth scroll, driven by the GSAP ticker so ScrollTrigger stays in sync.
- * Touch devices keep native scroll (Lenis default). Off under reduced motion.
- * GSAP + Lenis load once the page is idle, keeping them off the startup path;
+ * Lenis smooth scroll on its own frame loop. Scroll-linked effects use CSS
+ * scroll timelines and IntersectionObserver, which read the real scroll
+ * position, so there is no ScrollTrigger to keep in sync (and no GSAP core to
+ * load). Touch devices keep native scroll (Lenis default). Off under reduced
+ * motion. Lenis loads once the page is idle, keeping it off the startup path;
  * scrolling is native until then and Lenis takes over from the current position.
  */
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
@@ -43,31 +31,22 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const mql = window.matchMedia("(prefers-reduced-motion: reduce)")
-    let engine: Engine | null = null
+    let LenisClass: typeof Lenis | null = null
     let disposed = false
-    let tick: ((time: number) => void) | null = null
 
     const create = () => {
-      if (disposed || !engine || mql.matches || lenisRef.current) return
-      const { gsap, ScrollTrigger, Lenis } = engine
-      const lenis = new Lenis({ lerp: 0.09, autoRaf: false })
-      lenis.on("scroll", ScrollTrigger.update)
-      tick = (time: number) => lenis.raf(time * 1000)
-      gsap.ticker.add(tick)
-      gsap.ticker.lagSmoothing(0)
-      lenisRef.current = lenis
+      if (disposed || !LenisClass || mql.matches || lenisRef.current) return
+      lenisRef.current = new LenisClass({ lerp: 0.08, autoRaf: true })
     }
 
     const destroy = () => {
-      if (tick) engine?.gsap.ticker.remove(tick)
-      tick = null
       lenisRef.current?.destroy()
       lenisRef.current = null
     }
 
     const load = () => {
-      void loadEngine().then((loaded) => {
-        engine = loaded
+      void import("lenis").then((mod) => {
+        LenisClass = mod.default
         create()
       })
     }

@@ -16,12 +16,13 @@ import { Dialog } from "@base-ui/react/dialog"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { useSmoothScroll } from "@/components/layout/smooth-scroll"
-import { projects, sections, site } from "@/content/site"
+import { projects, sections, site, toolbox } from "@/content/site"
 import { useGoToSection } from "@/hooks/use-go-to-section"
 import { useMode } from "@/hooks/use-mode"
+import { requestToolboxSearch } from "@/lib/toolbox"
 
-type Group = "Sections" | "Projects" | "Actions" | "Elsewhere"
-const groupOrder: Group[] = ["Sections", "Projects", "Actions", "Elsewhere"]
+type Group = "Sections" | "Projects" | "Skills" | "Actions" | "Elsewhere"
+const groupOrder: Group[] = ["Sections", "Projects", "Skills", "Actions", "Elsewhere"]
 
 type Command = {
   id: string
@@ -31,6 +32,8 @@ type Command = {
   keywords?: string
   /** "close-first" runs after the dialog has closed (scrolling, navigation, theme reveal). */
   timing: "close-first" | "now"
+  /** Listed only once something is typed (the 40 skills would bury everything else). */
+  searchOnly?: boolean
   run: () => void
 }
 
@@ -43,7 +46,10 @@ export function useCommandPalette(): PaletteApi {
   return ctx
 }
 
-/** ⌘K / Ctrl+K palette: jump to sections and projects, copy email, résumé, Night/Day. */
+/**
+ * ⌘K / Ctrl+K palette: jump to sections and projects, find a skill (opens the
+ * toolbox with that search applied), copy email, résumé, Night/Day.
+ */
 export function CommandPalette({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const afterClose = useRef<(() => void) | null>(null)
@@ -151,6 +157,20 @@ function PaletteBody({ close }: { close: (then?: () => void) => void }) {
         timing: "close-first",
         run: () => router.push(`/work/${project.slug}`),
       })),
+      ...toolbox.flatMap((group) =>
+        group.items.map<Command>((item) => ({
+          id: `skill-${item}`,
+          label: item,
+          group: "Skills",
+          meta: group.name,
+          timing: "close-first",
+          searchOnly: true,
+          run: () => {
+            requestToolboxSearch(item)
+            goToSection("toolbox")
+          },
+        }))
+      ),
       {
         id: "copy-email",
         label: copied ? "Copied to clipboard" : "Copy email address",
@@ -200,6 +220,7 @@ function PaletteBody({ close }: { close: (then?: () => void) => void }) {
   const results = useMemo(() => {
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
     const matches = commands.filter((command) => {
+      if (command.searchOnly && terms.length === 0) return false
       const haystack = `${command.label} ${command.group} ${command.keywords ?? ""}`.toLowerCase()
       return terms.every((term) => haystack.includes(term))
     })
@@ -256,7 +277,7 @@ function PaletteBody({ close }: { close: (then?: () => void) => void }) {
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={activeCommand ? optionId(activeCommand) : undefined}
-          aria-label="Search sections, projects and actions"
+          aria-label="Search sections, projects, skills and actions"
           placeholder="Jump to…"
           value={query}
           onChange={(event) => {
