@@ -716,6 +716,98 @@
   }
 }
 
+/* ── Case studies (/work/[slug]) ────────────────────────── */
+
+/* MDX prose: body text keeps a reading measure; figures and tables (.case-wide) use the full column. */
+.case-prose > p,
+.case-prose > ul {
+  max-width: 64ch;
+  font-size: clamp(17px, 1rem + 0.2vw, 19px);
+  line-height: 1.65;
+  color: var(--fg-2);
+}
+.case-prose > * + * {
+  margin-top: 1.25rem;
+}
+.case-prose > .case-wide + *,
+.case-prose > * + .case-wide {
+  margin-top: 0;
+}
+.case-prose strong {
+  font-weight: 500;
+  color: var(--fg);
+}
+.case-prose > ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.case-prose > ul > li {
+  position: relative;
+  padding-left: 1.5rem;
+}
+/* Bullets: a small amber dot on the first line. */
+.case-prose > ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.72em;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--acc);
+}
+.case-decisions {
+  counter-reset: decision;
+}
+.case-decision {
+  counter-increment: decision;
+}
+
+/* The generated cover's one light: the --glow pool from the top-right corner. */
+.case-cover-light {
+  background: radial-gradient(70% 90% at 88% 8%, var(--glow), transparent 70%);
+}
+
+/*
+ * Page transitions (React <ViewTransition> + View Transitions API).
+ * - The page itself crossfades: out fast, in a little slower.
+ * - A work title (index row or "Next case study") morphs into the case-study
+ *   h1 (.morph). Browsers without the API get a plain fade-in instead.
+ * The theme switch's circular reveal (.theme-vt) overrides the root rules.
+ */
+::view-transition-old(root) {
+  animation: 220ms var(--ease-in-out) both vt-fade-out;
+}
+::view-transition-new(root) {
+  animation: 420ms var(--ease-out) 120ms both vt-fade-in;
+}
+::view-transition-group(.morph) {
+  animation-duration: 700ms;
+  animation-timing-function: var(--ease-in-out);
+}
+::view-transition-old(.morph) {
+  animation: 300ms var(--ease-in-out) both vt-fade-out;
+}
+::view-transition-new(.morph) {
+  animation: 500ms var(--ease-in-out) 100ms both vt-fade-in;
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@supports not (view-transition-name: none) {
+  .case-page {
+    animation: enter-fade 0.5s var(--ease-out) both;
+  }
+}
+
 /* ── Reduced motion ─────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
@@ -735,6 +827,13 @@
   .lamp .lamp-light,
   .footer-lamp .lamp-light,
   .pulse-dot::after {
+    animation: none !important;
+  }
+
+  /* Page transitions swap instantly. */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation: none !important;
   }
 }

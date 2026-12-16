@@ -1,0 +1,88 @@
+{/* Sources: the team README and results (github.com/cyber-yug/Wildfire-Watch) and site.ts. DRAFT wording — waiting for Gautam's OK. */}
+
+<Section id="problem">
+
+For each of 76 townships in the Alberta foothills, and each day of the fire season (April to October), estimate the chance that a new wildfire is reported there tomorrow. The output is a short daily watch list of about 10 alerts.
+
+Reports are rare: only 0.3–0.5% of township-days have one. A model can look accurate while catching almost nothing, so the useful question is how many real reports a fixed number of alerts catches.
+
+</Section>
+
+<Section id="built">
+
+WildfireWatch was a team of five in ENSF 611 at the University of Calgary. The team built the pipeline: clean Alberta's historical wildfire records, place each fire in its township with a point-in-polygon join in GeoPandas, download daily Daymet weather for each township, and build 325,280 township-days, each labelled with whether a fire was reported the next day.
+
+I owned model development. The models from our proposal, logistic regression, a decision tree and a random forest on 60 weather and calendar features, were barely better than random at picking townships. So I built **B10**: a shallow gradient-boosted model (scikit-learn's `HistGradientBoostingClassifier`) on 22 features (calendar, dryness, each township's fire history and recent nearby fires), chosen with time-based cross-validation.
+
+<Figure
+  src="/images/work/wildfirewatch/risk-maps-test.png"
+  width={2243}
+  height={1954}
+  alt="Six township grid maps of the study area for the 2023 to 2025 test period. The first shows observed fire days. The others show each model's risk percentile with its top 10 townships outlined: B10 and the historical list concentrate risk in the central and southern townships where fires were observed; the random forest, logistic regression and decision tree put much of their risk in the north-east corner."
+  caption="Test years, 2023–2025: observed fire days, and each model’s risk with its top 10 townships outlined."
+  credit="Figure: team repo (MIT)"
+/>
+
+</Section>
+
+<Section id="decisions">
+
+<Decisions>
+  <Decision title="Split by time, never at random">
+    Train on 2006–2020, validate on 2021–2022, test on 2023–2025. Features only use information up to the current day, and the study area was chosen from 2006–2020 fires alone.
+  </Decision>
+  <Decision title="Score the test years once">
+    The final test ran exactly once and is locked: the script refuses a second test run unless it's given a reason.
+  </Decision>
+  <Decision title="Beat a simple baseline, not just random">
+    Every model is compared with a historical list that always flags the townships with the most past fires.
+  </Decision>
+  <Decision title="Fix the alert budget in advance">
+    B10 alerts when its score reaches 0.00722, a cutoff set on 2018–2020 to give about 10 alerts a day. Then we counted the reports it caught.
+  </Decision>
+</Decisions>
+
+</Section>
+
+<Section id="result">
+
+<Stats
+  items={[
+    { value: "0.85", label: "ROC-AUC on the unseen test years (historical list: 0.81)" },
+    { value: "0.038", label: "average precision, vs 0.010 for the historical list" },
+    { value: "79 / 134", label: "test-year reports caught at 9.6 alerts a day" },
+  ]}
+/>
+
+Given the same number of alerts, the historical list caught 72.2 reports. B10 is ahead by 6.8, but the 95% interval (−1.7 to +15.7) includes zero, so it isn't a proven improvement yet.
+
+<Table
+  caption="Test years 2023–2025, scored once"
+  head={["Model", "Average precision", "ROC-AUC", "Recall at 10 alerts a day"]}
+  rows={[
+    ["B10 (final model)", "0.038", "0.85", "54.5%"],
+    ["Historical list", "0.010", "0.81", "55.2%"],
+    ["Random forest", "0.019", "0.73", "16.4%"],
+    ["Logistic regression", "0.006", "0.67", "17.9%"],
+    ["Decision tree", "0.006", "0.64", "15.1%"],
+    ["Random choice", "0.003", "0.50", "13.2%"],
+  ]}
+  highlight={0}
+/>
+
+<Figure
+  src="/images/work/wildfirewatch/pr-roc-test.png"
+  width={2600}
+  height={1120}
+  alt="Precision-recall and ROC curves for all test township-days, 2023 to 2025. B10 has the highest curve in both: average precision 0.038 and AUC 0.852, against 0.010 and 0.816 for the historical list; the weather-only models sit lower, near random."
+  caption="Precision–recall and ROC on every test township-day."
+  credit="Figure: team repo (MIT)"
+/>
+
+</Section>
+
+<Section id="next">
+
+- **More seasons to test on.** With 134 test reports the interval is wide. More fire seasons would show whether B10's lead over the historical list holds.
+
+</Section>

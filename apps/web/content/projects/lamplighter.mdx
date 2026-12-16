@@ -1,0 +1,92 @@
+{/* Sources: the team README (github.com/satyambhanot/lamplighter) and site.ts. DRAFT wording — waiting for Gautam's OK. */}
+
+<Section id="problem">
+
+Calgary residents report broken street lights through 311, and a city crew has a fixed number of hours each week to fix them. Working through the queue oldest first treats every light the same, whether it sits next to a school, by a transit stop or on a quiet lane.
+
+We built Lamplighter in 48 hours at the IEEE YP Industry Hackathon (Calgary, Oct 2–4, 2026) for Case 6, Street-Light Outage Dispatch. The question: which reported lights should the crew fix this week to leave the city with the fewest risky dark nights?
+
+</Section>
+
+<Section id="built" title="What we built">
+
+Lamplighter replays real Calgary 311 reports, ranks the open lights and plans the week's crew route within the budget. When a resident reports a light, it re-plans live.
+
+I cleaned the 774 street-light tickets (March 23 to August 27, 2026) and built a FastAPI service, a Streamlit front end and an LLM dispatcher note, end to end. The system has four parts:
+
+- **Engine.** Pure Python decision logic: features (near a school, near transit, age, dark neighbours), one `score()` shared by the replay and the live API, and `plan_week()`, a nearest-neighbour route inside the weekly budget of 14 crew-hours.
+- **API.** A FastAPI service and the only database writer (SQLite in WAL mode). It merges reports within 150 m of an unfixed light, keeps hazards like downed poles out of the routine queue, then re-ranks and plans.
+- **Dashboard.** Streamlit, polling the API every 5 seconds: the route map, a crew-capacity slider, the week's worklist and the dispatcher note.
+- **Dispatcher note.** Written by the Anthropic API, with a template fallback when there is no key. The team also connected an ElevenLabs voice agent, so a resident can report a light by phone.
+
+<Figure
+  src="/images/work/lamplighter/architecture.png"
+  width={1344}
+  height={1096}
+  alt="Architecture diagram. A dispatcher uses the Streamlit dashboard, which polls the FastAPI service every 5 seconds. A resident's voice call reaches an ElevenLabs agent that calls the API. The API alone reads and writes SQLite and asks the engine to re-rank and set fix dates. The engine calls the Anthropic API for the dispatcher note. An offline layer tunes 200 weight sets on March to June data from Calgary open data and writes the weights the live API reads."
+  caption="Every decision runs through one engine; only the API writes data."
+  credit="Diagram: team repo (MIT)"
+/>
+
+</Section>
+
+<Section id="decisions">
+
+<Decisions>
+  <Decision title="One score, offline and live">
+    The weekly replay and the live API call the same `score()`, so the numbers we report are the ones a dispatcher would see.
+  </Decision>
+  <Decision title="Tune on the past, judge on unseen weeks">
+    A random search (200 trials, fixed seed) tuned the priority weights on March 23 to June 30. Policies were compared only on the unseen July 1 to August 27 weeks.
+  </Decision>
+  <Decision title="Keep the city’s costs fixed">
+    The risk weights, what one dark night costs near a school or a transit stop, are set once and never tuned. Only the ranking policy learns, so it can't win by changing what counts as risk.
+  </Decision>
+  <Decision title="Reproducible by default">
+    Committed inputs, a fixed seed and a frozen demo clock. A rerun reproduced every file in the results folder byte for byte.
+  </Decision>
+</Decisions>
+
+</Section>
+
+<Section id="result">
+
+<Stats
+  items={[
+    { value: "25.2%", label: "fewer risk-weighted dark nights than oldest-first" },
+    { value: "16.5", label: "median days dark, down from 18" },
+    { value: "166", label: "lights fixed, vs 167 oldest-first, same crew budget" },
+  ]}
+/>
+
+The tuned policy fixed about as many lights as oldest-first, but chose the ones whose dark nights cost the city most. It also had the fewest risk-weighted dark nights at 70%, 85% and 100% of the crew budget.
+
+<Table
+  caption="Unseen weeks, July 1 to August 27, 2026, full weekly crew budget"
+  head={["Policy", "Risk-weighted dark nights", "vs oldest-first", "Lights fixed", "Median days dark"]}
+  rows={[
+    ["Oldest first (FIFO)", "4,018.5", "—", "167", "18.0"],
+    ["Hand-set weights", "3,357.2", "−16.5%", "167", "18.0"],
+    ["Tuned weights", "3,006.0", "−25.2%", "166", "16.5"],
+  ]}
+  highlight={2}
+/>
+
+<Figure
+  src="/images/work/lamplighter/dashboard-live.png"
+  width={1512}
+  height={1900}
+  tall
+  alt="The Lamplighter dashboard in Live dispatch mode: a sidebar with the dispatch policy and crew capacity, the confirmed crew assignments, a one-paragraph summary of the week's plan, and a map of Calgary with 20 numbered stops joined in visit order."
+  caption="Live dispatch: this week's route, numbered by visit order, with the plan summary above it."
+  credit="Screenshot: team repo (MIT)"
+/>
+
+</Section>
+
+<Section id="next">
+
+- **Road travel times.** Routes and fix dates assume straight-line travel at 30 km/h, so the estimates are approximate.
+- **Real repair data.** In the demo, repairs are simulated and the clock is frozen, so the next test is a week of real crew outcomes.
+
+</Section>

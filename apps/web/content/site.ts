@@ -24,12 +24,16 @@ export type Project = {
   year: number
   context: string
   team?: string
+  /** My part in it, for the case-study meta row. Omitted = a visible TODO. */
+  role?: string
   stack: string[]
   summary: string
   points: string[]
   repo?: string
   tags: string[]
   categories: ProjectCategory[]
+  /** Credit line for a repo that isn't mine. */
+  repoNote?: string
   /** The outcome a work-index row leads with (value in amber). */
   keyMetric?: { value: string; label: string }
 }
@@ -159,6 +163,7 @@ export const projects: Project[] = [
       "Tuned ranking weights with random search: 25.2% fewer risk-weighted dark nights than an oldest-first baseline on unseen weeks.",
     ],
     repo: "https://github.com/satyambhanot/lamplighter",
+    repoNote: "Team repo (MIT)",
     tags: ["Data", "Backend", "Hackathon"],
     categories: ["Data"],
     keyMetric: { value: "25.2%", label: "fewer risk-weighted dark nights" },
@@ -171,12 +176,15 @@ export const projects: Project[] = [
     year: 2026,
     context: "ENSF 611 · University of Calgary",
     team: "Team of 5 · I owned model development",
+    role: "Model development",
     stack: ["Python", "pandas", "GeoPandas", "scikit-learn"],
     summary: "Forecasts next-day wildfire reports across 325,280 township-days.",
     points: [
       "Owned model development on 325,280 township-days with a gradient-boosted model.",
       "Best ROC-AUC 0.85 and average precision 0.038 vs 0.010 for a historical baseline, on untouched 2023–2025 test years.",
     ],
+    repo: "https://github.com/cyber-yug/Wildfire-Watch",
+    repoNote: "Team repo (MIT)",
     tags: ["Machine learning", "Data"],
     categories: ["ML", "Data"],
     keyMetric: { value: "0.85", label: "ROC-AUC on unseen years" },
@@ -208,6 +216,7 @@ export const projects: Project[] = [
     points: [
       "JWT-protected admin routes, password reset, and a cron job that publishes scheduled pages every minute.",
     ],
+    role: "Solo project",
     repo: "https://github.com/gautampatel0110/Blog-App",
     tags: ["Full-stack"],
     categories: ["Full-stack"],

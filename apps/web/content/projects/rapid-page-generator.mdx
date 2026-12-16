@@ -1,0 +1,48 @@
+{/* Sources: the README (github.com/gautampatel0110/Blog-App) and site.ts. DRAFT wording — waiting for Gautam's OK. */}
+
+<Section id="problem">
+
+Authors needed to write rich-text pages, attach files and have a page go live at a set time, without anyone there to press publish. Admins needed to see it happen.
+
+</Section>
+
+<Section id="built">
+
+A full-stack publishing app, written in TypeScript on both sides.
+
+- **Client.** React 19 with Vite and Tailwind CSS, React Hook Form, and React Quill for rich text. Public blog routes have search, filters, previews and pagination.
+- **Server.** Node.js and Express with MongoDB through Mongoose. JWT-protected admin routes, signup and login, and forgot- and reset-password flows with email through Nodemailer.
+- **Pages.** Rich-text content, author details and multiple attachments (uploaded to Cloudinary), each page a draft, scheduled or published.
+- **Publishing.** A cron job (node-cron) checks every minute and publishes pages that are due. Socket.IO pushes the change to the dashboard, the page list and the editor, so they update without a reload.
+
+</Section>
+
+<Section id="decisions">
+
+<Decisions>
+  <Decision title="Store instants, not wall-clock times">
+    Authors enter a schedule time in Mountain Time; the server stores it as a UTC instant. The cron's own time-zone setting never changes when a page goes live.
+  </Decision>
+  <Decision title="Publish atomically, then tell everyone">
+    The cron publishes each due page in one atomic update, then emits a Socket.IO event, so a page is never shown as half published.
+  </Decision>
+  <Decision title="Connect before listening">
+    The API connects to MongoDB before it accepts requests, so the first request after a restart never fails on a missing connection.
+  </Decision>
+</Decisions>
+
+</Section>
+
+<Section id="result">
+
+A working publishing app: scheduled pages go live within a minute of their time, and every open admin view updates on its own.
+
+<Todo>A screenshot of the admin dashboard or editor, and any real numbers (pages published, users).</Todo>
+
+</Section>
+
+<Section id="next">
+
+<Todo>What you’d change or add next.</Todo>
+
+</Section>

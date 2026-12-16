@@ -1,11 +1,12 @@
 "use client"
 
-import { useLayoutEffect, useMemo, useRef, useState } from "react"
+import { useLayoutEffect, useMemo, useRef, useState, ViewTransition } from "react"
 import Link from "next/link"
 
 import { cn } from "@workspace/ui/lib/utils"
 
 import { projects, type Project, type ProjectCategory } from "@/content/site"
+import { titleTransitionName } from "@/lib/case-study"
 import { prefersReducedMotion } from "@/lib/entrance"
 import { ease } from "@/lib/tokens"
 
@@ -136,14 +137,16 @@ export function WorkIndex({ className }: { className?: string }) {
               <h3 className="text-[clamp(28px,1.1rem+2.2vw,48px)] leading-[1.05] font-medium tracking-[-0.035em] text-fg lg:col-span-6 lg:col-start-2 lg:row-start-1">
                 <Link
                   href={`/work/${project.slug}`}
-                  // TODO(Phase 5): drop once the /work/[slug] case studies exist (prefetching them 404s until then).
-                  prefetch={false}
+                  transitionTypes={["nav-forward"]}
                   data-cursor="View"
                   className="inline-flex items-baseline gap-3 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-acc"
                 >
-                  <span className="transition-transform duration-500 ease-out can-hover:group-hover/row:translate-x-3 group-has-[a:focus-visible]/row:translate-x-3">
-                    {project.title}
-                  </span>
+                  {/* Morphs into the case-study title on the way there (globals.css: .morph). */}
+                  <ViewTransition name={titleTransitionName(project.slug)} share="morph" default="none">
+                    <span className="transition-transform duration-500 ease-out can-hover:group-hover/row:translate-x-3 group-has-[a:focus-visible]/row:translate-x-3">
+                      {project.title}
+                    </span>
+                  </ViewTransition>
                   <span
                     aria-hidden
                     className="text-[0.6em] text-acc transition-[opacity,translate] duration-500 ease-out can-hover:-translate-x-1 can-hover:opacity-0 can-hover:group-hover/row:translate-x-3 can-hover:group-hover/row:opacity-100 group-has-[a:focus-visible]/row:translate-x-3 group-has-[a:focus-visible]/row:opacity-100"

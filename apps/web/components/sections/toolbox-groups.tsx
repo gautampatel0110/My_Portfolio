@@ -349,8 +349,6 @@ function ProjectLinks({ projects }: { projects: Project[] }) {
       {i > 0 ? ", " : null}
       <Link
         href={`/work/${project.slug}`}
-        // TODO(Phase 5): drop once the /work/[slug] case studies exist (prefetching them 404s until then).
-        prefetch={false}
         data-cursor="View"
         className="text-acc-ink underline decoration-current/40 underline-offset-4 transition-[text-decoration-color] duration-300 hover:decoration-current"
       >
