@@ -322,8 +322,12 @@ export const toolbox: ToolGroup[] = [
   },
 ]
 
-// TODO — ask Gautam: hobbies and the "Now" list (About section shows a visible TODO until filled).
-export const now: string[] = []
+// TODO — ask Gautam: what he's working on now (only the hobbies are filled in so far).
+export const now: string[] = ["Playing cricket, soccer and badminton"]
 
-// TODO — Gautam to add /public/images/portrait.jpg; then fill in its size and alt text here.
-export const portrait: Portrait | null = null
+export const portrait: Portrait | null = {
+  src: "/images/portrait.jpg",
+  width: 862,
+  height: 1206,
+  alt: "Portrait of Gautam Patel",
+}
