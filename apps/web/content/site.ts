@@ -61,6 +61,9 @@ export type AccentCopy = { lead: string; accent: string; after?: string }
 
 export type Portrait = { src: string; width: number; height: number; alt: string }
 
+/** One row of the About "Now" list: a short mono label and the line itself. */
+export type NowItem = { label: string; text: string }
+
 export const site = {
   name: "Gautam Patel",
   firstName: "Gautam",
@@ -322,8 +325,11 @@ export const toolbox: ToolGroup[] = [
   },
 ]
 
-// TODO — ask Gautam: what he's working on now (only the hobbies are filled in so far).
-export const now: string[] = ["Playing cricket, soccer and badminton"]
+// TODO — ask Gautam: a "Building" row (current project) and a "Looking for" row (role + timing).
+export const now: NowItem[] = [
+  { label: "Learning", text: "Deep learning and LLMs" },
+  { label: "Playing", text: "Cricket, soccer and badminton" },
+]
 
 export const portrait: Portrait | null = {
   src: "/images/portrait.jpg",

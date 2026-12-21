@@ -144,8 +144,9 @@ function Now() {
       {now.length > 0 ? (
         <ul className="mt-5 border-t border-line">
           {now.map((item) => (
-            <li key={item} className="border-b border-line py-4 text-[17px] text-fg-2">
-              {item}
+            <li key={item.label} className="grid grid-cols-[88px_1fr] items-baseline gap-x-4 border-b border-line py-4">
+              <span className="type-label text-muted">{item.label}</span>
+              <span className="text-[17px] leading-[1.4] text-fg-2">{item.text}</span>
             </li>
           ))}
         </ul>
